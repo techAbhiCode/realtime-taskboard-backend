@@ -1,11 +1,11 @@
-# Stage 1: Build the application using Maven and JDK 21
-FROM maven:3.9.6-eclipse-temurin-21 AS build
+# Stage 1: Build the application using Maven and Amazon Corretto JDK 21
+FROM amazoncorretto:21-alpine-jdk AS build
 WORKDIR /app
 COPY . .
-RUN mvn clean package -DskipTests
+RUN ./mvnw clean package -DskipTests
 
-# Stage 2: Create the final, lightweight image with just the JRE
-FROM eclipse-temurin:21-jre-jammy
+# Stage 2: Create the final, lightweight image using the JRE
+FROM amazoncorretto:21-alpine-jre
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8080
