@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Real-time Task Board Test</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.5.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+</head>
+<body>
+<h1>WebSocket Test Client</h1>
+<div id="notifications"></div>
+
+<script type="text/javascript">
+    // Paste a valid BOARD ID from your database here!
+    const BOARD_ID = "68a61b9168061922abe167b7";
+
+    const socket = new SockJS('/ws');
+    const stompClient = Stomp.over(socket);
+
+    stompClient.connect({}, function (frame) {
+        console.log('Connected: ' + frame);
+        document.getElementById('notifications').innerHTML = '<h2>Status: Connected to Board ' + BOARD_ID + '</h2>';
+
+        stompClient.subscribe('/topic/board/' + BOARD_ID, function (notification) {
+            const task = JSON.parse(notification.body);
+            const notificationDiv = document.getElementById('notifications');
+
+            // Check if a div for this task already exists
+            let taskDiv = document.getElementById(task.id);
+
+            if (taskDiv) {
+                // If it exists, update it
+                taskDiv.innerHTML = 'Task Updated: ' + task.title + ' (Status: ' + task.status + ')';
+            } else {
+                // If it doesn't exist, create it
+                taskDiv = document.createElement('div');
+                taskDiv.id = task.id;
+                taskDiv.innerHTML = 'New Task Added: ' + task.title + ' (Status: ' + task.status + ')';
+                notificationDiv.appendChild(taskDiv);
+            }
+        });
+    });
+</script>
+</body>
+</html>
