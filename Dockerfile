@@ -1,12 +1,12 @@
-# Stage 1: Build the application using a standard Maven & JDK 21 image
-FROM eclipse-temurin:21-jdk-jammy AS build
+# Stage 1: Build with Maven and JDK 17
+FROM eclipse-temurin:17-jdk-jammy AS build
 WORKDIR /app
 COPY . .
 RUN chmod +x ./mvnw
 RUN ./mvnw clean package -DskipTests
 
-# Stage 2: Create the final image using a standard JRE 21
-FROM eclipse-temurin:21-jre-jammy
+# Stage 2: Run with JRE 17
+FROM eclipse-temurin:17-jre-jammy
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8080
